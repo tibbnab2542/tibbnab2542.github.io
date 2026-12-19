@@ -85,13 +85,13 @@ function render(){
  });
 }
 q.oninput=render;render();
-const SANDBOX=true; // mettre false une fois l’app validée sur le réseau principal
+const SANDBOX=true; // mettre false une fois l'app validée sur le réseau principal
 document.getElementById("pi").onclick=async()=>{
  const b=document.getElementById("pi");
  if(!window.Pi){b.textContent="Ouvrir dans Pi Browser";return}
  try{
   Pi.init({version:"2.0",sandbox:SANDBOX});
-  const a=await Pi.authenticate(["username"],function(){});
+  const a=await Pi.authenticate(["username","payments","wallet_address"],function(p){console.log(p);});
   b.textContent="π "+a.user.username;
  }catch(e){b.textContent="Connexion échouée"}
 };
