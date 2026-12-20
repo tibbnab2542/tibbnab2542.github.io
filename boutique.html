@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boutique Tibb Nabawi</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{margin:0;font-family:system-ui;background:#f6f3ea;color:#1f2a24}
+.w{max-width:640px;margin:0 auto;padding:16px}
+.c{background:#fff;border:1px solid #ddd;border-radius:14px;padding:14px;margin:10px 0}
+button{font:inherit;border:0;border-radius:20px;padding:10px 16px;background:#6b46c1;color:#fff}
+#msg{font-size:14px;margin:10px 0}
+@media(prefers-color-scheme:dark){body{background:#121a16;color:#eaeaea}.c{background:#1b2620;border-color:#333}}
+</style></head><body><div class="w">
+<a href="index.html">← Retour</a>
+<h1>Boutique</h1>
+<button id="pi">π Connexion</button>
+<div id="msg"></div><div id="list"></div>
+</div>
+<script>
+const API="https://tibb-apii.vercel.app/api";
+const TAUX=1000; // doit être identique à api/_catalogue.js
+const P=[
+ {id:"miel-01",n:"Miel de Sidr",f:5000},
+ {id:"habba-01",n:"Habba Sawda (graines)",f:3000},
+ {id:"huile-01",n:"Huile de nigelle",f:4000}
+];
+const msg=t=>document.getElementById("msg").textContent=t;
+const post=(u,b)=>fetch(API+u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+let ok=false;
+
+function onIncomplete(p){
+ const tx=p.transaction&&p.transaction.txid;
+ if(tx) post("/complete",{paymentId:p.identifier,txid:tx});
+}
+
+document.getElementById("pi").onclick=async()=>{
+ if(!window.Pi){msg("Ouvrez dans le Pi Browser");return}
+ try{
+  Pi.init({version:"2.0",sandbox:true});
+  const a=await Pi.authenticate(["username","payments"],onIncomplete);
+  document.getElementById("pi").textContent="π "+a.user.username;
+  ok=true;msg("Connecté");
+ }catch(e){msg("Connexion impossible : "+e.message)}
+};
+
+function acheter(p){
+ if(!ok){msg("Connectez-vous d'abord");return}
+ const amount=Math.round(p.f/TAUX*100)/100;
+ Pi.createPayment({amount,memo:p.n,metadata:{productId:p.id}},{
+  onReadyForServerApproval:id=>post("/approve",{paymentId:id}),
+  onReadyForServerCompletion:(id,txid)=>post("/complete",{paymentId:id,txid}).then(()=>msg("Paiement validé, merci !")),
+  onCancel:()=>msg("Paiement annulé"),
+  onError:e=>msg("Erreur : "+e.message)
+ });
+}
+
+const list=document.getElementById("list");
+P.forEach(p=>{
+ const d=document.createElement("div");d.className="c";
+ d.innerHTML="<h3></h3><p></p><button>Payer en π</button>";
+ d.querySelector("h3").textContent=p.n;
+ d.querySelector("p").textContent=p.f+" FCFA ≈ "+(p.f/TAUX).toFixed(2)+" π";
+ d.querySelector("button").onclick=()=>acheter(p);
+ list.appendChild(d);
+});
+</script></body></html>
