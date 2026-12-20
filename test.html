@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Test API</title>
+<button id="b">Tester /approve</button>
+<pre id="out"></pre>
+<script>
+b.onclick = async () => {
+  try {
+    const r = await fetch("https://tibb-apii.vercel.app/api/approve", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paymentId: "test123" })
+    });
+    out.textContent = r.status + " " + await r.text();
+  } catch (e) {
+    out.textContent = "Erreur : " + e.message;
+  }
+};
+</script>
