@@ -19,7 +19,7 @@ button{font:inherit;border:0;border-radius:20px;padding:10px 16px;background:#6b
 </div>
 <script>
 const API="https://tibb-apii.vercel.app/api";
-const TAUX=1000; // doit être identique à api/_catalogue.js
+const TAUX=192837077; // doit être identique à api/_catalogue.js
 const P=[
  {id:"miel-01",n:"Miel de Sidr",f:5000},
  {id:"habba-01",n:"Habba Sawda (graines)",f:3000},
@@ -46,7 +46,7 @@ document.getElementById("pi").onclick=async()=>{
 
 function acheter(p){
  if(!ok){msg("Connectez-vous d'abord");return}
- const amount=Math.round(p.f/TAUX*100)/100;
+ const amount=Math.round(p.f/TAUX*10000000)/10000000;
  Pi.createPayment({amount,memo:p.n,metadata:{productId:p.id}},{
   onReadyForServerApproval:id=>post("/approve",{paymentId:id}),
   onReadyForServerCompletion:(id,txid)=>post("/complete",{paymentId:id,txid}).then(()=>msg("Paiement validé, merci !")),
@@ -60,7 +60,7 @@ P.forEach(p=>{
  const d=document.createElement("div");d.className="c";
  d.innerHTML="<h3></h3><p></p><button>Payer en π</button>";
  d.querySelector("h3").textContent=p.n;
- d.querySelector("p").textContent=p.f+" FCFA ≈ "+(p.f/TAUX).toFixed(2)+" π";
+ d.querySelector("p").textContent=p.f+" FCFA ≈ "+(p.f/TAUX).toFixed(7)+" π";
  d.querySelector("button").onclick=()=>acheter(p);
  list.appendChild(d);
 });
